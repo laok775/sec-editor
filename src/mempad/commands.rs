@@ -133,7 +133,7 @@ fn format() -> [Item; if cfg!(windows) { 9 } else { 5 }] {
         action("等线", "", Font(FontKind::Custom(2))),
         #[cfg(windows)]
         action("黑体", "", Font(FontKind::Custom(3))),
-        action("语法着色（INI / ENV）", "", Syntax),
+        action("语法着色（INI / ENV / YAML）", "", Syntax),
         action("缩进使用 Tab", "", TabIndent),
     ]
 }

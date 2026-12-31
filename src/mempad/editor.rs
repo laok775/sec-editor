@@ -591,7 +591,11 @@ impl Editor {
         let theme = *p.theme();
         let doc = &self.document;
         let focused = p.response().focused();
-        let colorize = self.syntax_colors && crate::syntax::applies(doc.path.as_deref());
+        let syntax = doc
+            .path
+            .as_deref()
+            .filter(|_| self.syntax_colors)
+            .and_then(crate::syntax::for_path);
         let (active_line, active_col) = doc.text.pos_to_line_col(doc.selection.head);
         let width = Self::text_width(w, gutter);
         let height = (h - SCROLLBAR).max(0.0);
@@ -724,7 +728,9 @@ impl Editor {
                         );
                     }
                 }
-                if colorize && line_end - line_start <= WINDOW_CHARS {
+                if let Some(syntax) = syntax
+                    && line_end - line_start <= WINDOW_CHARS
+                {
                     let full;
                     let source = if segment.first == 0 && segment.end == line_end - line_start {
                         &display
@@ -739,6 +745,7 @@ impl Editor {
                         (origin, y + offset),
                         &source.text,
                         source.byte(segment.first)..source.byte(segment.end),
+                        syntax,
                     );
                 } else {
                     p.text(font, (origin, y + offset), &display.text, theme.foreground);
